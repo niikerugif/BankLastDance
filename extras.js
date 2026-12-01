@@ -42,7 +42,7 @@ window.leaveBoxes=ids=>Promise.all(ids.map(id=>{const el=$(`#custom-boxes [data-
 const BZ=[150,200,260,330,420,600];
 if(typeof PREFS.bz!=='number'||PREFS.bz<0||PREFS.bz>=BZ.length)PREFS.bz=3;
 const applyBZ=()=>{const r=document.documentElement;r.style.setProperty('--bxmin',BZ[PREFS.bz]+'px');r.classList.toggle('bz-s',PREFS.bz<=1);r.classList.toggle('bz-xs',PREFS.bz===0);
- $$('.bzoom').forEach(z=>{z.querySelector('[data-bz="-1"]').disabled=PREFS.bz===0;z.querySelector('[data-bz="1"]').disabled=PREFS.bz===BZ.length-1;z.querySelectorAll('.bz-dots i').forEach((d,i)=>d.classList.toggle('on',i<=PREFS.bz))})};
+ $$('.bzoom:not(.gzoom)').forEach(z=>{z.querySelector('[data-bz="-1"]').disabled=PREFS.bz===0;z.querySelector('[data-bz="1"]').disabled=PREFS.bz===BZ.length-1;z.querySelectorAll('.bz-dots i').forEach((d,i)=>d.classList.toggle('on',i<=PREFS.bz))})};
 const zoomHTML=()=>`<div class="bzoom" role="group" aria-label="Tamanho das boxes"><span class="bz-l">Tamanho</span><button type="button" data-bz="-1" aria-label="Boxes menores">−</button><span class="bz-dots" aria-hidden="true">${BZ.map(()=>'<i></i>').join('')}</span><button type="button" data-bz="1" aria-label="Boxes maiores">+</button></div>`;
 function placeZoom(){let add=false;$$('.boxes').forEach(bx=>{const host=bx.closest('[id^="tab-"],#evboxes');if(!host||host.querySelector('.bzoom'))return;
   const bar=host.querySelector('.dexbar');if(bar){bar.insertAdjacentHTML('beforeend',zoomHTML());add=true}});if(add)applyBZ()}
@@ -60,6 +60,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bz]');if(!
   c.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],{duration:340,easing:EASE}).finished.then(()=>{c.style.transformOrigin=''}).catch(()=>{})})});
 applyBZ();
 
+/* tamanho dos cards do Diário de jogos (jogos, demos e jogos extras)
+   cada nível é uma quantidade de colunas que cabe na tela: todo clique muda o layout */
+const GMIN=230,GGAP=14,GMAX=6;
+const gzWidth=()=>{const g=$$('#tab-jogos .games').find(x=>x.offsetParent);return g?g.clientWidth:Math.min(innerWidth,1140)};
+const GCAP=620;/* card nunca passa disso: a capa não estica demais */
+const gzOpts=()=>{const w=gzWidth(),mx=Math.max(1,Math.min(GMAX,Math.floor((w+GGAP)/(GMIN+GGAP)))),mn=Math.min(mx,Math.max(1,Math.ceil((w+GGAP)/(GCAP+GGAP))));return Array.from({length:mx-mn+1},(_,i)=>mx-i)};/* ex.: [4,3,2] */
+const gzDefault=()=>Math.max(1,Math.floor((gzWidth()+GGAP)/(330+GGAP)));
+const gzCols=()=>{const o=gzOpts(),want=typeof PREFS.gcols==='number'?PREFS.gcols:gzDefault();return Math.max(o[o.length-1],Math.min(o[0],want))};
+const applyGZ=()=>{const tab=$('#tab-jogos');if(!tab)return;const o=gzOpts(),n=gzCols(),lvl=o.indexOf(n);/* 0 = menor (mais colunas) */
+ tab.style.setProperty('--gcols',n);document.documentElement.classList.add('gcols-on');document.documentElement.classList.toggle('gz-s',n>=4);
+ $$('.gzoom').forEach(z=>{z.hidden=o.length<2;z.querySelector('[data-gz="-1"]').disabled=lvl===0;z.querySelector('[data-gz="1"]').disabled=lvl===o.length-1;
+  const d=z.querySelector('.bz-dots');if(d.children.length!==o.length)d.innerHTML=o.map(()=>'<i></i>').join('');[...d.children].forEach((x,i)=>{x.classList.toggle('on',i<=lvl);x.style.height=(5+i*(8/Math.max(1,o.length-1)))+'px'})})};
+function placeGZoom(){const tab=$('#tab-jogos');if(!tab||tab.querySelector('.gzoom'))return;const bar=tab.querySelector('.dexbar');if(!bar)return;
+ bar.insertAdjacentHTML('beforeend',`<div class="bzoom gzoom" role="group" aria-label="Tamanho dos jogos"><span class="bz-l">Tamanho</span><button type="button" data-gz="-1" aria-label="Jogos menores">−</button><span class="bz-dots" aria-hidden="true"></span><button type="button" data-gz="1" aria-label="Jogos maiores">+</button></div>`);applyGZ()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;const o=gzOpts(),cur=o.indexOf(gzCols()),ni=Math.max(0,Math.min(o.length-1,cur+(+b.dataset.gz)));if(ni===cur)return;
+ const vis=$$('#tab-jogos .game').filter(c=>{const r=c.getBoundingClientRect();return r.width&&r.bottom>-200&&r.top<innerHeight+200}).slice(0,40);const before=new Map(vis.map(c=>[c,c.getBoundingClientRect()]));
+ PREFS.gcols=o[ni];savePrefs();applyGZ();const dots=b.closest('.bzoom').querySelector('.bz-dots');dots.classList.remove('bump');void dots.offsetWidth;dots.classList.add('bump');
+ if(!RM.matches)before.forEach((r0,c)=>{const r1=c.getBoundingClientRect();if(!r1.width)return;const sx=r0.width/r1.width,sy=r0.height/r1.height,dx=r0.left-r1.left,dy=r0.top-r1.top;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.01)return;
+  c.style.transformOrigin='0 0';c.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],{duration:340,easing:EASE}).finished.then(()=>{c.style.transformOrigin=''}).catch(()=>{})})});
+let gzT=0;addEventListener('resize',()=>{clearTimeout(gzT);gzT=setTimeout(applyGZ,120)});
+addEventListener('hashchange',()=>requestAnimationFrame(applyGZ));
+placeGZoom();applyGZ();
+
 /* =====================================================================
    2) FILTRO DE PLATAFORMA NO DIÁRIO DE JOGOS + BOTÃO DE VÁRIOS SAVES
    ===================================================================== */
@@ -68,7 +91,7 @@ const platOf=pl=>/GameCube/.test(pl)?'gc':/Game Boy Color/.test(pl)?'gbc':/Game 
 let PF='all';try{PF=localStorage.getItem('jogos-plat')||'all'}catch(e){}if(!['all','gb','gbc','gba','gc','ds','3ds'].includes(PF))PF='all';
 function setupGames(){const tab=$('#tab-jogos');if(!tab||tab.querySelector('.platbar'))return;
  const bar=tab.querySelector('.dexbar');
- bar.insertAdjacentHTML('beforeend',`<button type="button" id="multi-save" class="msave-btn">📥 Integrar vários saves</button><input type="file" id="multi-save-file" multiple hidden>`);
+ bar.insertAdjacentHTML('beforeend',`<button type="button" id="multi-save" class="msave-btn">Integrar vários saves</button><input type="file" id="multi-save-file" multiple hidden>`);
  bar.insertAdjacentHTML('afterend',`<div class="platbar" role="group" aria-label="Filtrar por plataforma"><span class="flab">Plataforma</span>${PLATS.map(([k,t])=>`<button type="button" data-pf="${k}" aria-pressed="${PF===k}">${t}<small>${k==='all'?GAMES.length:GAMES.filter(g=>platOf(g[2])===k).length}</small></button>`).join('')}</div>`);
  const games=$('#games');games.dataset.pf=PF;
  tab.querySelector('.platbar').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;PF=b.dataset.pf;try{localStorage.setItem('jogos-plat',PF)}catch(x){}
@@ -105,7 +128,7 @@ const gameOpts=(sel,alts)=>`<option value="">Escolha o jogo…</option>${alts&&a
 let MS=null;
 async function multiSave(files){
  if(!MS||modal.classList.contains('hidden')||!mbody.querySelector('.ms'))MS={rows:[]};const rows=MS.rows;
- $('#mtitle').textContent='📥 Integrar vários saves';modal.classList.add('wide');modal.classList.remove('hidden');
+ $('#mtitle').textContent='Integrar vários saves';modal.classList.add('wide');modal.classList.remove('hidden');
  mbody.onclick=mbody.onchange=mbody.oninput=null;
  mbody.innerHTML=`<div class="ms"><p class="ms-lead">Lendo ${files.length} ${files.length===1?'arquivo':'arquivos'}…</p><div class="ms-bar"><i></i></div></div>`;
  const items=await expand(files);let i=0;
@@ -138,7 +161,7 @@ function afterSaves(done){
  const sp=[...new Set(all.map(m=>String(m.n)))],sh=[...new Set(all.filter(m=>m.shiny).map(m=>String(m.n)))];
  const nN=DEXN.count?DEXN.count(sp):sp.length,nS=DEXS.count?DEXS.count(sh):sh.length;
  mbody.onchange=mbody.oninput=null;
- mbody.innerHTML=`<div class="ms"><div class="ms-done"><b>✅ ${done.length} ${done.length===1?'save integrado':'saves integrados'}</b><span>${done.map(r=>esc(GNAME(r.g))).join(' · ')||'Nenhum'}</span></div>
+ mbody.innerHTML=`<div class="ms"><div class="ms-done"><b>${done.length} ${done.length===1?'save integrado':'saves integrados'}</b><span>${done.map(r=>esc(GNAME(r.g))).join(' · ')||'Nenhum'}</span></div>
  ${parsed.length?`<section class="ms-ask"><h4>Quer anotar na Living Dex os Pokémon desses saves?</h4><p class="note">Só os Pokémon que estão <b>no time e nas boxes</b> dos saves. A Pokédex do jogo (vistos e capturados) não conta. Nada é desmarcado.</p>
   <ul class="ms-cnt"><li><b>${nN}</b><span>${nN===1?'espécie nova':'espécies novas'} na Living Dex <small>(${sp.length} no total nos saves)</small></span></li><li><b>${nS}</b><span>${nS===1?'shiny novo':'shinies novos'} na Living Dex Shiny</span></li></ul>
   <label class="tgl"><input type="checkbox" id="ms-ld"${nN?' checked':' disabled'}><span class="sw"></span>Living Dex</label><label class="tgl"><input type="checkbox" id="ms-lds"${nS?' checked':' disabled'}><span class="sw"></span>Living Dex Shiny</label>
@@ -217,12 +240,12 @@ window.openGameInfo=async id=>{const game=GAMES.find(x=>x[0]===id);if(!game)retu
   <section class="gi-card"><h4>Objetivos</h4><div class="gi-chips">${ch.map(([k,t])=>`<button type="button" class="chip${s[k]?' on':''}" data-gi-k="${k}" aria-pressed="${!!s[k]}">${t}</button>`).join('')}</div>
    <div class="row">Zerado <span class="cnt2"><button type="button" data-gi-z="-1" aria-label="Menos">−</button><span>${s.z}</span><button type="button" data-gi-z="1" aria-label="Mais">+</button></span> vezes</div>
    <dl class="gi-dl"><dt>Pokédex</dt><dd>${mode==='one'?'Uma só (151)':mode==='none'?'Não tem (Strategy Memo)':mode==='reg'?'Só a Dex de Alola':'Regional e Nacional'}</dd>${BATTLE[id]?`<dt>Batalha</dt><dd>${esc(BATTLE[id])}</dd>`:''}<dt>Rota ao HOME</dt><dd>${/\(VC/.test(pl)?'Poké Transporter → Bank':/^GBA|GameCube/.test(pl)?'Pal Park → Gen 4 → Gen 5 → Bank':/Gen 4/.test(pl)?'Poké Transfer → Gen 5 → Bank':/Gen 5/.test(pl)?'Poké Transporter → Bank':'Direto no Bank'}</dd></dl></section>
-  <section class="gi-card"><h4>Time <small>toque para trocar · arraste para mudar a ordem</small></h4><div class="team gi-team">${s.t.map((k,i)=>{const e=GAME_PICKER_POKEMON.find(x=>x.k===k);return `<div class="tslot${k?' full':''}" data-gi-t="${i}" role="button" tabindex="0" aria-label="${k?esc(e?.l||'Pokémon'):'Escolher Pokémon'}">${k?pic(k):'+'}${k?`<small>${esc((e?.l||'').replace(/ [♂♀]$/,''))}</small>`:''}</div>`}).join('')}</div>
+  <section class="gi-card"><h4>Time <small>toque para trocar · arraste para mudar a ordem</small></h4><div class="team gi-team">${(normTeam(id),s.t).map((k,i)=>{const e=GAME_PICKER_POKEMON.find(x=>x.k===k);return `<div class="tslot${k?' full':''}${i===0&&isStarter(id,k)?' starter':''}" data-gi-t="${i}" role="button" tabindex="0" aria-label="${k?esc(e?.l||'Pokémon'):'Escolher Pokémon'}">${k?pic(k):'+'}${k?`<small>${esc((e?.l||'').replace(/ [♂♀]$/,''))}</small>`:''}</div>`}).join('')}</div>
    ${s.ts?`<p class="note">Time registrado ${s.ts==='save'?'pelo save':'pela foto'}.</p>`:''}</section>
-  <section class="gi-card gi-wide"><h4>Lendários e míticos <small>${lg}/${leg.length} · toque para marcar</small></h4><div class="gi-legs">${leg.map(([n,k,f])=>`<button type="button" class="gi-leg${s.L[k]?' on':''}" data-gi-l="${k}" aria-pressed="${!!s.L[k]}">${pic(k)}<b>${esc(n)}</b>${f?'<i title="Só por evento ou ticket">E</i>':''}</button>`).join('')}</div></section>
-  ${FX.length?`<section class="gi-card gi-wide"><h4>Presentes e encontros fixos <small>${fx}/${FX.length}</small></h4><div class="gi-fix">${FX.map(([n,k,t,obs,shy,evt])=>`<button type="button" class="gi-fx${s.F[n]?' on':''}" data-gi-f="${esc(n)}" aria-pressed="${!!s.F[n]}">${pic(k)}<span><b>${esc(n)}${shy?' ✨':''}</b><small>${t==='P'?'Presente':'Encontro fixo'} · ${esc(obs)}${evt?' · precisa de evento':''}</small></span></button>`).join('')}</div></section>`:''}
+  <section class="gi-card gi-wide"><h4>Lendários e míticos <small>${lg}/${leg.length} · toque para marcar</small></h4><div class="gi-legs">${leg.map(([n,k,f])=>`<button type="button" class="gi-leg${s.L[k]?' on':''}" data-gi-l="${k}" aria-pressed="${!!s.L[k]}">${pic(legK(id,k))}<b>${esc(n)}</b>${f?'<i title="Só por evento ou ticket">E</i>':''}</button>`).join('')}</div></section>
+  ${FX.length?`<section class="gi-card gi-wide"><h4>Presentes e encontros fixos <small>${fx}/${FX.length}</small></h4><div class="gi-fix">${FX.map(([n,k,t,obs,shy,evt])=>`<button type="button" class="gi-fx${s.F[n]?' on':''}" data-gi-f="${esc(n)}" aria-pressed="${!!s.F[n]}">${pic(k)}<span><b>${esc(n)}${shy?' ★':''}</b><small>${t==='P'?'Presente':'Encontro fixo'} · ${esc(obs)}${evt?' · precisa de evento':''}</small></span></button>`).join('')}</div></section>`:''}
   <section class="gi-card gi-wide"><h4>Fotos <small>${ph}/4</small></h4><div class="gi-photos">${PKINDS.map(([k,ic,t])=>{const r=PR[prKey(id,k)];return r?`<button type="button" class="gi-ph" data-gi-ph="${k}"><img alt="${t}" src="${r.thumb}"><span>${ic} ${t}</span></button>`:`<button type="button" class="gi-ph empty" data-gi-ph="add"><b>+</b><span>${ic} ${t}</span></button>`}).join('')}</div></section>
-  <section class="gi-card gi-wide gi-save"><h4>Save</h4>${sv?`<div class="gi-sv"><p class="note">Carregando o save…</p></div><button type="button" class="pbtn" data-gi-a="save">🎮 Ver o save completo</button>`:`<p class="note">Ainda sem save. Integrando, o site lê o time, as boxes, a Pokédex e as insígnias.</p><button type="button" class="pbtn" data-gi-a="save">💾 Integrar save</button>`}</section>
+  <section class="gi-card gi-wide gi-save"><h4>Save</h4>${sv?`<div class="gi-sv"><p class="note">Carregando o save…</p></div><button type="button" class="pbtn" data-gi-a="save">Ver o save completo</button>`:`<p class="note">Ainda sem save. Integrando, o site lê o time, as boxes, a Pokédex e as insígnias.</p><button type="button" class="pbtn" data-gi-a="save">Integrar save</button>`}</section>
  </div></div>`;
  modal.classList.remove('hidden');
  if(sv&&SAVES.canRead(id))SAVES.get(id).then(v=>{const el=mbody.querySelector('.gi-sv');if(!el||!v)return;let P;try{P=SAVES.parse(v.data,id)}catch(e){el.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
@@ -446,6 +469,46 @@ const R={
 const REG={kanto:'rb gr bl y fr lg',johto:'g s c hg ss',hoenn:'r sa e or as',orre:'co xd',sinnoh:'d p pt',unova:'b w b2 w2',kalos:'x yy',alola:'su mo us um'};
 const svg=(body,stretch)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="${stretch?'none':'xMidYMax slice'}">${DEFS}${body}</svg>`)}")`;
 let css='';for(const [r,ids] of Object.entries(REG)){const d=R[r];css+=`${ids.split(' ').map(i=>`.game[data-g="${i}"] .scn`).join(',')},.gi-hero[data-reg="${r}"] .scn{--sky:${svg(d.sky)};--move:${svg(d.move,1)};--fg:${svg(d.fg)};--spd:${d.sea?'26s':'90s'}}`}
+
+/* demos usam a paisagem do jogo base; jogos extras têm a sua */
+const DREG={dor:'hoenn',dsm:'alola'};
+const grass=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 l3 -9 l2 9 l3 -12 l2 12 l3 -8 l1 8Z" fill="${K(.24)}"/>`;
+const box=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="0" y="0" width="30" height="22" rx="4" fill="${W(.6)}"/><rect x="-2" y="-4" width="34" height="8" rx="3" fill="${W(.75)}"/><path d="M0 4 H30" stroke="${K(.12)}"/><circle cx="15" cy="13" r="4.5" fill="none" stroke="${K(.25)}" stroke-width="1.6"/><path d="M10.5 13 H19.5" stroke="${K(.25)}" stroke-width="1.6"/></g>`;
+const orb=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*2.4}" fill="url(#gS)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${W(.7)}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="#fff"/>`;
+const XR={
+ /* Fiore: floresta e o laço do Capture Styler */
+ xrg1:{sky:sun(332,36,12)+ridge([[0,96],[70,78],[130,90],[200,68],[270,88],[340,74],[400,86]],W(.1)),
+  move:cloud(90,36,.8)+cloud(260,24,.6,.4),
+  fg:smooth(114,18,0,'url(#gH)',.35)+tree(132,104,1)+tree(158,109,.78)+tree(342,106,.95)+tree(370,111,.72)+`<g fill="none" stroke="${W(.8)}" stroke-width="1.8" stroke-linecap="round"><path d="M222 99 C220 80 278 78 280 94 C282 110 228 114 226 98 C224 84 270 83 272 95 C273 104 240 106 238 98"/></g>`+sparkles([[284,88],[220,106],[252,78],[262,108]])+smooth(134,10,-40,'url(#gF)',.3)},
+ /* Almia: noite e o castelo de Almia */
+ xrg2:{sky:moon(68,34,10)+stars([[30,18,1],[120,14,.8],[160,36,.7],[300,12,1],[360,30,.8],[390,10,.7]])+ridge([[0,108],[80,92],[150,102],[260,90],[330,100],[400,94]],W(.08)),
+  move:cloud(140,40,.7,.3)+cloud(320,28,.55,.26),
+  fg:`<g fill="url(#gD)"><path d="M140 120 Q205 90 280 120Z"/><rect x="182" y="64" width="46" height="44"/><rect x="172" y="50" width="14" height="58"/><rect x="224" y="50" width="14" height="58"/><path d="M169 50 L179 32 L189 50Z M221 50 L231 32 L241 50Z"/><rect x="198" y="44" width="14" height="22"/><path d="M195 44 L205 24 L215 44Z"/><path d="M186 64 h5 v-5 h5 v5 h5 v-5 h5 v5 h5 v-5 h5 v5 h5 v-5 h5 v5 h2Z"/></g><g fill="${W(.6)}">${[[177,60],[229,60],[177,76],[229,76],[203,52],[190,76],[212,76]].map(([x,y])=>`<rect x="${x}" y="${y}" width="4" height="6" rx="2"/>`).join('')}</g><path d="M199 108 v-12 a6 6 0 0 1 12 0 v12Z" fill="${K(.3)}"/>`+pine(110,88,.8)+pine(300,90,.85)+pine(326,96,.7)+smooth(128,8,20,'url(#gF)',.3)},
+ /* Oblivia: ilhas, ruínas e um Sinal desenhado no céu */
+ xrg3:{sky:sun(318,40,13)+`<circle cx="214" cy="80" r="30" fill="url(#gS)"/><g fill="none" stroke="${W(.75)}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="214" cy="80" r="11"/><path d="M208 86 L214 73 L220 86 M209.5 82 H218.5"/></g>`+`<path d="M40 118 Q90 84 140 118Z" fill="url(#gD)"/>`+palm(90,72,.8)+`<path d="M200 118 Q250 92 310 118Z" fill="url(#gD)"/><g fill="${K(.26)}"><rect x="232" y="92" width="6" height="18"/><rect x="248" y="88" width="6" height="22"/><rect x="264" y="94" width="6" height="16"/><rect x="229" y="86" width="28" height="4" rx="1"/></g>`,
+  move:waveRow(116,5,W(.16),.4)+waveRow(128,4,W(.14),.35)+waveRow(140,3,W(.14),.3),fg:'',sea:1},
+ /* Pokétopia: o estádio com holofotes */
+ xpbr:{sky:`<g fill="${W(.13)}"><path d="M100 150 L40 0 H74Z"/><path d="M300 150 L350 0 H320Z"/><path d="M200 150 L184 0 H218Z"/></g>`+stars([[20,20,1],[140,16,.8],[260,22,.8],[384,14,1]]),
+  move:cloud(80,30,.5,.26)+cloud(280,22,.45,.22)+sparkles([[40,60],[150,48],[240,64],[350,52]]),
+  fg:`<path d="M60 120 Q60 72 200 66 Q340 72 340 120Z" fill="url(#gD)"/><path d="M60 120 Q60 72 200 66 Q340 72 340 120" fill="none" stroke="${W(.4)}" stroke-width="1.4"/><g fill="${W(.3)}">${Array.from({length:11},(_,i)=>80+i*22).map(x=>`<path d="M${x} 120 v-14 a6 6 0 0 1 12 0 v14Z"/>`).join('')}</g><g stroke="${K(.3)}" stroke-width="1.4">${[110,200,290].map(x=>`<path d="M${x} ${x===200?66:72} v-18"/>`).join('')}</g><g fill="${W(.7)}">${[110,200,290].map(x=>`<path d="M${x+.7} ${x===200?48:54} l12 4 l-12 4Z"/>`).join('')}</g><path d="M30 120 H370 L330 142 H70Z" fill="${K(.2)}"/><path d="M30 120 H370" stroke="${W(.35)}"/>`},
+ /* o rancho: celeiro, silo e cerca */
+ xranch:{sky:sun(70,38,12)+ridge([[0,98],[90,82],[160,92],[240,74],[320,90],[400,80]],W(.1)),
+  move:cloud(150,34,.8)+cloud(320,22,.6,.4),
+  fg:smooth(112,16,20,'url(#gH)',.35)+`<g transform="translate(222 64)"><path d="M0 18 L22 0 L44 18 V48 H0Z" fill="${K(.28)}"/><path d="M0 18 L22 0 L44 18" fill="none" stroke="${W(.45)}" stroke-width="2"/><rect x="14" y="28" width="16" height="20" fill="${W(.5)}"/><path d="M14 28 L30 48 M30 28 L14 48" stroke="${K(.25)}" stroke-width="1.5"/><rect x="17" y="10" width="10" height="8" fill="${W(.5)}"/></g><g transform="translate(272 58)"><rect x="0" y="12" width="18" height="42" fill="${W(.55)}"/><path d="M0 12 Q9 -2 18 12Z" fill="${K(.28)}"/><path d="M0 26 H18 M0 40 H18" stroke="${K(.14)}"/></g><g stroke="${W(.6)}" stroke-width="2"><path d="M0 116 H400 M0 124 H400"/>${Array.from({length:23},(_,i)=>i*18).map(x=>`<path d="M${x} 112 V130"/>`).join('')}</g>`+tree(190,104,.85)+tree(340,104,.9)+smooth(136,8,-30,'url(#gF)',.3)},
+ /* Pokéwalker: a rota a pé, com placa e mato alto */
+ xwalk:{sky:sun(330,36,12)+birds(70,28,.9)+ridge([[0,96],[80,80],[150,92],[230,72],[310,88],[400,80]],W(.1)),
+  move:cloud(110,34,.75)+cloud(280,22,.6,.4),
+  fg:smooth(110,14,10,'url(#gH)',.35)+`<path d="M130 150 C150 130 124 118 186 106 C222 98 236 94 232 88 L242 88 C248 96 238 104 206 112 C166 122 192 132 196 150Z" fill="${W(.38)}"/><g fill="${K(.18)}">${[[168,140],[178,132],[170,124],[184,118],[198,112],[212,106],[224,100]].map(([x,y],i)=>`<ellipse cx="${x+(i%2?4:0)}" cy="${y}" rx="${2.4-i*.18}" ry="${3.2-i*.25}"/>`).join('')}</g><g transform="translate(112 84)"><rect x="-1.6" y="0" width="3.2" height="26" fill="${K(.3)}"/><rect x="-14" y="-12" width="28" height="15" rx="2" fill="${W(.65)}"/><circle cx="0" cy="-4.5" r="4" fill="none" stroke="${K(.3)}" stroke-width="1.5"/><path d="M-4 -4.5 H4" stroke="${K(.3)}" stroke-width="1.5"/></g>`+grass(60,124)+grass(80,130,.8)+grass(250,122)+grass(270,128,.9)+grass(300,124,.8)+tree(370,104,.9)},
+ /* Interdream Zone: radar e Dream Orbs subindo */
+ xradar:{sky:`<g fill="none" stroke="${W(.2)}" stroke-width="1.2">${[40,80,120,160].map(r=>`<circle cx="200" cy="150" r="${r}"/>`).join('')}<path d="M200 150 V0 M40 150 H360"/></g><path d="M200 150 L70 40 A170 170 0 0 1 130 0Z" fill="${W(.12)}"/>`+stars([[30,20,1],[340,26,.9],[380,60,.7],[60,70,.7]]),
+  move:orb(50,60,4)+orb(140,34,3)+orb(230,74,5)+orb(320,40,3.5)+cloud(110,96,.6,.25)+cloud(300,100,.55,.22),
+  fg:cloud(60,132,1.4,.45)+cloud(200,138,1.6,.5)+cloud(350,132,1.4,.45)+smooth(138,6,0,`${W(.25)}`,.4)},
+ /* Bank: as caixas guardadas nas nuvens */
+ xbank:{sky:sun(70,36,11)+`<g fill="none" stroke="${W(.6)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M340 54 v-20 m-8 8 l8 -8 l8 8"/></g>`+box(327,58,.85),
+  move:cloud(130,30,.75)+cloud(330,20,.55,.4),
+  fg:box(226,100,.85)+box(256,100,.85)+box(286,100,.85)+box(241,78,.85)+box(271,78,.85)+cloud(90,128,1.5,.55)+cloud(200,134,1.8,.6)+cloud(330,128,1.5,.55)}};
+for(const [id,d] of Object.entries(XR))css+=`.game[data-demo="${id}"] .scn,.gi-hero[data-reg="${id}"] .scn{--sky:${svg(d.sky)};--move:${svg(d.move,1)};--fg:${svg(d.fg)};--spd:${d.sea?'26s':'90s'}}`;
+for(const [id,r] of Object.entries(DREG)){const d=R[r];css+=`.game[data-demo="${id}"] .scn{--sky:${svg(d.sky)};--move:${svg(d.move,1)};--fg:${svg(d.fg)};--spd:${d.sea?'26s':'90s'}}`}
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 window.regionOf=id=>Object.keys(REG).find(r=>REG[r].split(' ').includes(id));
 
@@ -463,7 +526,7 @@ new MutationObserver(()=>{if(mbody.querySelector('.leg[data-l]:not([data-ty]),.g
    10) MINHAS BOXES: ações em vários Pokémon selecionados
    ===================================================================== */
 {
-const selBtn=document.getElementById('custom-select');if(selBtn)selBtn.textContent='☑️ Selecionar';
+const selBtn=document.getElementById('custom-select');if(selBtn)selBtn.textContent='Selecionar';
 const orig=window.renderCustomBar;
 const picked=()=>{if(!customSel)return [];const B=customBoxesState.boxes,out=[];for(const k of customSel.mons){const i=k.lastIndexOf(':'),box=B.find(x=>x.id===k.slice(0,i)),j=+k.slice(i+1);if(box&&box.slots[j])out.push({box,j,key:k,m:box.slots[j]})}return out};
 window.renderCustomBar=function(){orig();const bar=document.getElementById('custom-bar');if(!customSel||!bar)return;
@@ -471,7 +534,7 @@ window.renderCustomBar=function(){orig();const bar=document.getElementById('cust
  const sh=P.filter(x=>x.m.sh).length,cap=P.filter(x=>x.m.c!==0).length;
  bar.insertAdjacentHTML('beforeend',`<div class="cbx"><div class="cbx-hd"><b>${n?`${n} ${n===1?'Pokémon selecionado':'Pokémon selecionados'}`:'Nenhum Pokémon selecionado'}</b>${n?`<small>${sh} shiny · ${cap} capturado${cap===1?'':'s'} · ${n-cap} meta</small>`:''}<span class="cbx-sp"></span><button type="button" data-cbx="all">Selecionar todos${customSel.boxes.size?' das boxes marcadas':''}</button>${n?'<button type="button" data-cbx="none">Limpar seleção</button>':''}</div>
  <div class="cbx-row"${n?'':' aria-disabled="true"'}>
-  <div class="cbx-g"><span>Shiny</span><button type="button" data-cbx="sh1"${n?'':' disabled'}>✨ Shiny</button><button type="button" data-cbx="sh0"${n?'':' disabled'}>Normal</button></div>
+  <div class="cbx-g"><span>Shiny</span><button type="button" data-cbx="sh1"${n?'':' disabled'}>Shiny</button><button type="button" data-cbx="sh0"${n?'':' disabled'}>Normal</button></div>
   <div class="cbx-g"><span>Situação</span><button type="button" data-cbx="c1"${n?'':' disabled'}>✔ Capturado</button><button type="button" data-cbx="c0"${n?'':' disabled'}>Meta (silhueta)</button></div>
   <div class="cbx-g cbx-mv"><span>Mover para</span><select data-cbx-to aria-label="Box de destino"${n?'':' disabled'}>${B.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} (${b.slots.filter(x=>!x).length} livres)</option>`).join('')}<option value="__new">+ Box nova</option></select><button type="button" data-cbx="mv"${n?'':' disabled'}>Mover</button></div>
  </div></div>`)};
@@ -480,7 +543,7 @@ document.getElementById('custom-bar').addEventListener('click',e=>{const b=e.tar
  if(a==='all'){const src=customSel.boxes.size?B.filter(x=>customSel.boxes.has(x.id)):B;src.forEach(box=>box.slots.forEach((s,j)=>{if(s)customSel.mons.add(box.id+':'+j)}));renderCustomBoxes();return}
  if(a==='none'){customSel.mons.clear();renderCustomBoxes();return}
  if(!P.length)return;
- if(a==='sh1'||a==='sh0'){P.forEach(x=>x.m.sh=a==='sh1'?1:0);saveCustomBoxes();renderCustomBoxes();msg(`${P.length} Pokémon ${a==='sh1'?'agora shiny ✨':'agora normais'}.`);return}
+ if(a==='sh1'||a==='sh0'){P.forEach(x=>x.m.sh=a==='sh1'?1:0);saveCustomBoxes();renderCustomBoxes();msg(`${P.length} Pokémon ${a==='sh1'?'agora shiny':'agora normais'}.`);return}
  if(a==='c1'||a==='c0'){P.forEach(x=>x.m.c=a==='c1'?1:0);saveCustomBoxes();renderCustomBoxes();msg(`${P.length} Pokémon marcados como ${a==='c1'?'capturados':'meta'}.`);return}
  if(a==='mv'){const to=document.querySelector('[data-cbx-to]').value;let dest=B.find(x=>x.id===to);
   if(to==='__new'){const id=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;dest={id,name:`Box ${B.length+1}`,slots:Array(30).fill(null)};B.push(dest)}
@@ -492,3 +555,64 @@ document.getElementById('custom-bar').addEventListener('click',e=>{const b=e.tar
   customSel.mons.clear();saveCustomBoxes();renderCustomBoxes();f&&f();msg(`${moved} Pokémon movidos ✓`);
   const el=document.querySelector(`[data-custom-box="${CSS.escape(to==='__new'?B[B.length-1].id:to)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('born');void el.offsetWidth;el.classList.add('born')}}},true);
 }
+
+/* ===== desempenho: pausa animações de fundo fora da tela e durante a rolagem ===== */
+(()=>{
+ const root=document.documentElement;let st=0;
+ addEventListener('scroll',()=>{if(!root.classList.contains('scrolling'))root.classList.add('scrolling');clearTimeout(st);st=setTimeout(()=>root.classList.remove('scrolling'),160)},{passive:true});
+ if(!('IntersectionObserver' in window))return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('scn-off',!e.isIntersecting)),{rootMargin:'120px'});
+ const seen=new WeakSet();
+ const scan=()=>document.querySelectorAll('.scn').forEach(n=>{if(!seen.has(n)){seen.add(n);io.observe(n)}});
+ scan();
+ let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+})();
+
+/* ===== ícones das abas + recolher a lateral (layout minimalista) ===== */
+(()=>{
+ const S=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+ const IC={
+  'inicio':S('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
+  'eventos':S('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>'),
+  'living-dex':S('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  'living-dex-shiny':S('<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 3v3M17.5 4.5h3"/>'),
+  'jogos':S('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/>'),
+  'ribbon-quest':S('<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7 21l5-3 5 3-2-7.5"/>'),
+  'minhas-boxes':S('<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>')};
+ document.querySelectorAll('.tabs a[data-tab]').forEach(a=>{if(a.querySelector('.ti'))return;const t=a.textContent.trim();a.textContent='';a.title=t;
+  a.insertAdjacentHTML('beforeend',`<span class="ti">${IC[a.dataset.tab]||''}</span>`);const l=document.createElement('span');l.className='tl';l.textContent=t;a.appendChild(l)});
+ const SH=LANG==='en'?{'inicio':'Home','eventos':'Events','living-dex':'Dex','living-dex-shiny':'Shiny','jogos':'Games','ribbon-quest':'Ribbons','minhas-boxes':'Boxes'}:{'inicio':'Início','eventos':'Eventos','living-dex':'Dex','living-dex-shiny':'Shiny','jogos':'Jogos','ribbon-quest':'Fitas','minhas-boxes':'Boxes'};
+ document.querySelectorAll('.tabs a[data-tab]').forEach(a=>{const s=SH[a.dataset.tab];if(s){a.dataset.short=s;const l=a.querySelector('.tl');if(l)l.dataset.short=s}});
+ /* imagens sem alt: decorativas para leitores de tela */
+ const fixAlt=r=>r.querySelectorAll&&r.querySelectorAll('img:not([alt])').forEach(i=>i.alt='');fixAlt(document);
+ let fq=0;new MutationObserver(()=>{if(fq)return;fq=requestAnimationFrame(()=>{fq=0;fixAlt(document)})}).observe(document.body,{childList:true,subtree:true});
+ const row=document.querySelector('.navrow');if(!row)return;
+ const root=document.documentElement;root.classList.toggle('side-mini',typeof PREFS.sideMini==='boolean'?PREFS.sideMini:innerWidth<1000);
+ const b=document.createElement('button');b.type='button';b.className='side-tog';
+ const lbl=()=>{const m=root.classList.contains('side-mini');b.setAttribute('aria-label',m?'Expandir menu':'Recolher menu');b.title=m?'Expandir menu':'Recolher menu'};
+ b.innerHTML=S('<path d="M15 6l-6 6 6 6"/>')+'<span>Recolher</span>';lbl();
+ b.addEventListener('click',()=>{PREFS.sideMini=!root.classList.contains('side-mini');root.classList.toggle('side-mini',PREFS.sideMini);try{localStorage.setItem('prefs-v1',JSON.stringify(PREFS))}catch(e){}lbl()});
+ row.appendChild(b);
+})();
+
+/* ===== layout completo: barra compacta fixa ao rolar ===== */
+(()=>{
+ const hdr=document.querySelector('header'),nav=document.querySelector('header .tabs');if(!hdr||!nav||!('IntersectionObserver' in window))return;
+ const gear=document.querySelector('#settings-btn svg');
+ const bar=document.createElement('div');bar.className='cbar';bar.setAttribute('aria-hidden','true');
+ bar.innerHTML=`<div class="wrap"><a href="#inicio" class="cbar-brand" tabindex="-1"><i></i><span>Bank fecha em <b class="cbar-d"></b></span></a><nav class="cbar-tabs"></nav><span class="cbar-cd"></span><button type="button" class="cbar-set" tabindex="-1" aria-label="Configurações" title="Configurações">${gear?gear.outerHTML:'⚙'}</button></div>`;
+ const tabs=bar.querySelector('.cbar-tabs');
+ nav.querySelectorAll('a[data-tab]').forEach(a=>{const c=document.createElement('a');c.href=a.getAttribute('href');c.dataset.tab=a.dataset.tab;c.tabIndex=-1;c.textContent=(a.querySelector('.tl')||a).textContent.trim();tabs.appendChild(c)});
+ document.body.appendChild(bar);
+ bar.querySelector('.cbar-set').addEventListener('click',()=>document.getElementById('settings-btn').click());
+ const root=document.documentElement;
+ const sync=()=>{const on=nav.querySelector('a.on');tabs.querySelectorAll('a').forEach(a=>a.classList.toggle('on',!!on&&a.dataset.tab===on.dataset.tab));const c=tabs.querySelector('a.on');if(c&&root.classList.contains('cbar-on'))c.scrollIntoView({block:'nearest',inline:'nearest'})};
+ const cd=()=>{const d=document.getElementById('cdd'),h=document.getElementById('cdh'),m=document.getElementById('cdm');if(!d)return;
+  const t=`${d.textContent}d ${h.textContent}h ${m.textContent}min`;bar.querySelector('.cbar-cd').textContent=t;bar.querySelector('.cbar-d').textContent=`${d.textContent} ${LANG==='en'?'days':'dias'}`};
+ new MutationObserver(cd).observe(document.getElementById('cd')||document.body,{subtree:true,characterData:true,childList:true});cd();
+ new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});sync();
+ const io=new IntersectionObserver(([e])=>{const show=!e.isIntersecting&&!root.classList.contains('lay-side');if(root.classList.contains('cbar-on')!==show)root.classList.toggle('cbar-on',show);bar.setAttribute('aria-hidden',show?'false':'true');
+  bar.querySelectorAll('a,button').forEach(x=>x.tabIndex=show?0:-1);if(show){root.style.setProperty('--cbh',bar.offsetHeight+'px');sync()}},{threshold:0});
+ io.observe(nav);
+ new MutationObserver(()=>{if(root.classList.contains('lay-side')&&root.classList.contains('cbar-on'))root.classList.remove('cbar-on')}).observe(root,{attributes:true,attributeFilter:['class']});
+})();
