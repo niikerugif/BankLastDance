@@ -1,67 +1,113 @@
-# Pokémon HOME Tracker (Gen 3 → 3DS)
+<p align="center">
+  <a href="https://banklastdance.upbase.page"><img src="docs/inicio.jpg" alt="Tela inicial do Tudo que fazer antes do Bank fechar" width="900"></a>
+</p>
 
-Site estático (HTML + arquivos JSON de imagens e tipos). Não precisa de build.
+<h1 align="center">Tudo que fazer antes do Bank fechar</h1>
 
-## Arquivos
-- `index.html`: o site.
-- `extras.js` e `extras.css`: as melhorias (tamanho das boxes, arrastar, vários saves e fotos de uma vez, detalhes dos jogos, presets, paisagens, layout Minimalista com menu lateral). **Precisam ir junto com o `index.html`.**
-- `saves-hub.js`, `saves-multi.js` e `saves-hub.css`: o Gerenciador de saves (`#saves`) e os vários saves por jogo. **Também precisam ir junto.**
-- `pwa.js`, `sw.js`, `manifest.webmanifest` e `icons/`: instalar como app, uso sem internet e imagem de prévia do link. **Também precisam ir junto.** Depois de saber o endereço final do site, troque `/icons/og.png` no `index.html` pelo endereço completo (`https://…/icons/og.png`).
-- `ajustes.css` e `painel.js`: ajustes de estilo (topo compacto, filtros e ajuda recolhíveis) e o painel "O que falta" do Início. **Também precisam ir junto.**
-- `i18n.js`: tradução para inglês. O site abre em inglês quando o navegador não está em português, e dá para trocar em Configurações → Idioma.
-- `ld-normal.json`, `ld-shiny.json`, `rq-extra-normal.json`, `rq-extra-shiny.json`: imagens de reserva dos Pokémon (usadas quando o serviço de imagens não responde).
-- `pokemon-types.json`: tipos dos Pokémon (filtro por tipo e cor dos lendários).
-- `guia/`: prints usados na aba Início.
-- `vercel.json`: cache na Vercel (o `index.html` sempre é conferido; JS/CSS ficam em cache longo porque têm `?v=` no endereço).
+<p align="center">
+  Em inglês ele atende por <b>Bank Last Dance</b>.
+</p>
 
-Ao mudar `extras.js`, `extras.css` ou `i18n.js`, troque o número em `?v=` no fim do `index.html` (por exemplo `?v=20261127`) para os navegadores baixarem a versão nova na hora.
+<p align="center">
+  <a href="https://banklastdance.upbase.page"><b>Abrir o site</b></a>
+</p>
 
-## Publicar na Vercel
-Não suba o `index-anterior.html.bak` (o `.gitignore` já ignora).
+## Por que isso existe
 
-1. Suba esta pasta para um repositório no GitHub (ou use `vercel` na linha de comando dentro da pasta).
-2. Na Vercel: **Add New → Project**, escolha o repositório.
-3. Framework Preset: **Other**. Build Command: vazio. Output Directory: `.` (raiz).
-4. Deploy.
+No dia **26 de fevereiro de 2027** o Pokémon Bank e o Poké Transporter param de funcionar. Eles são a única ponte entre os jogos antigos e o Pokémon HOME. Quem não atravessar até lá, não atravessa mais.
 
-Pela CLI: `npm i -g vercel` e depois `vercel --prod` dentro desta pasta.
+E aí bate aquela dúvida: o que eu ainda tenho guardado naqueles cartuchos? Qual evento ainda dá para pegar? O que falta na minha Living Dex? Eu queria responder tudo isso num lugar só, sem montar planilha e sem deixar vinte abas abertas. Então fiz o site.
 
-## Testar no PC sem internet
-Abra um servidor local na pasta (o navegador bloqueia o carregamento dos JSON se abrir o index.html direto com duplo clique):
-`python -m http.server 8000` e acesse http://localhost:8000
+Ele é de graça, não tem anúncio e funciona sem criar conta.
 
-## Progresso
-O progresso fica salvo no navegador (localStorage e IndexedDB, para fotos e saves) e é separado por endereço do site.
-Use **Salvar Progresso (JSON)** para baixar um backup de todas as abas e **Abrir Progresso (JSON)** para restaurá-lo em outro navegador ou aparelho.
+## Seus saves num lugar só
 
-Ao escolher um Pokémon no time dos jogos, na Ribbon Quest ou nas boxes personalizadas, use os filtros por tipo, Mega e gênero para encontrar mais rápido. Na Ribbon Quest, o seletor mostra todos os jogos de origem; as fitas são limitadas pelo caminho possível de transferência. Pokémon do Virtual Console passam para Sun/Moon ou Ultra Sun/Ultra Moon, então fitas exclusivas de jogos anteriores não aparecem. Os jogos indicados em cada fita refletem apenas os alcançáveis nessa rota, mesmo quando a fita também existiu em gerações anteriores. Use o botão **+** no fim das boxes para adicionar Pokémon; novas boxes aparecem automaticamente a cada 30 espaços. Fitas de distribuição de evento e marcas não fazem parte da lista.
+Você joga o arquivo de save lá dentro (pode ser vários de uma vez) e o site descobre de qual jogo é cada um.
 
-## Conta (login opcional)
+<p align="center">
+  <img src="docs/gerenciador.jpg" alt="Gerenciador de saves com quatro jogos guardados" width="900">
+</p>
 
-O site funciona sem conta. Com o servidor da pasta `server/` ele ganha o botão **Entrar**, que guarda progresso, saves e fotos na conta para abrir no celular e no PC. Hospedado só como arquivos (Vercel), o botão não aparece e o resto funciona igual.
+Dá para ver quantas horas você já jogou somando tudo, quantos shinies estão perdidos por aí e quais jogos ainda estão sem save. Se bater a vontade de guardar uma cópia, um clique baixa todos num `.zip`.
 
-Arquivos: `nuvem.js` (tela de conta e sincronização), `server/`, `Dockerfile` e `.dockerignore`.
+Abrindo um save, aparece o treinador, as insígnias, o time com os IVs e as boxes do PC:
 
-### Publicar com login na Upbase (como o Rotino)
+<p align="center">
+  <img src="docs/save.jpg" alt="Ficha de um save de Emerald com treinador, insígnias e time" width="900">
+</p>
 
-1. Coloque esta pasta num repositório do GitHub.
-2. Crie um projeto na Upbase e ligue o repositório.
-3. Crie um banco **Postgres** no projeto (a Upbase grava `DATABASE_URL` sozinha).
-4. O servidor cria sozinho a chave que assina os logins e guarda no banco (ou use a variável `AUTH_SECRET`, se preferir).
-5. Publique.
+E se você tem mais de um save do mesmo jogo (quem nunca recomeçou?), dá para guardar todos e trocar entre eles pelas setinhas. Cada um fica com o seu próprio time e os seus objetivos.
 
-Login com Google é opcional: crie um Client ID para o endereço do site e grave em `GOOGLE_CLIENT_ID`.
+## Um diário para cada jogo
 
-### Testar o login no PC
+Do Red do Game Boy até o Ultra Moon. Marque o que já zerou, quantas vezes, quais lendários pegou e monte o time. Dá até para guardar a foto do Hall da Fama e do diploma da Pokédex.
 
-```powershell
-$env:AUTH_SECRET = "troque-por-um-texto-com-pelo-menos-32-caracteres"; node server/server.mjs
-```
+<p align="center">
+  <img src="docs/jogos.jpg" alt="Cards dos jogos com objetivos e times" width="900">
+</p>
 
-Depois abra http://localhost:3000.
+## Eventos, e se dá para vir shiny
 
-### Como sincroniza
+Todos os eventos da Gen 3 à 7 que ainda conseguem chegar ao HOME, separados entre os que **ainda dá para pegar hoje** e os que só pelo PKHeX.
 
-- Salva sozinho alguns segundos depois de cada mudança, e confere de novo quando você volta para a aba.
-- Se o aparelho e a conta tiverem mudado ao mesmo tempo, o site pergunta qual manter.
-- Limite de 60 MB de saves e fotos por conta. Ainda não há recuperação de senha por e-mail.
+Cada Pokémon avisa se podia vir shiny, se vinha sempre shiny ou se nunca. Chega de ficar resetando atrás de um shiny que não existe.
+
+<p align="center">
+  <img src="docs/eventos.jpg" alt="Cards de eventos com selos de shiny" width="900">
+</p>
+
+## Living Dex
+
+As boxes organizadas como no HOME, com formas e diferenças de gênero. Tocou, marcou. Tem a versão shiny também, para os mais corajosos.
+
+<p align="center">
+  <img src="docs/living-dex.jpg" alt="Living Dex organizada em boxes" width="900">
+</p>
+
+## Quanto ainda falta
+
+A tela inicial junta tudo o que está pendente e calcula quantos Pokémon por semana você precisaria pegar para terminar antes do prazo. É útil e um pouquinho assustador.
+
+<p align="center">
+  <img src="docs/o-que-falta.jpg" alt="Painel mostrando o que falta" width="900">
+</p>
+
+## No celular também
+
+Dá para instalar como app, e ele abre mesmo sem internet. Se você entrar com e-mail ou com o Google, o que marcou no computador aparece no celular.
+
+<table align="center">
+  <tr>
+    <td><img src="docs/celular-inicio.jpg" alt="Início no celular" width="260"></td>
+    <td><img src="docs/celular-saves.jpg" alt="Gerenciador de saves no celular" width="260"></td>
+    <td><img src="docs/celular-jogos.jpg" alt="Diário de jogos no celular" width="260"></td>
+  </tr>
+</table>
+
+## E tem mais
+
+- **Ribbon Quest**, que mostra só as fitas que aquele Pokémon ainda consegue ganhar até chegar ao HOME.
+- **Dream World**, com o que existia em cada área, as habilidades ocultas e os golpes especiais.
+- **Minhas Boxes**, para montar do seu jeito, com listas prontas como o time inteiro do Ash.
+- Português e inglês, tema claro e escuro.
+- Backup em arquivo, para quem prefere não criar conta.
+
+## E os meus saves, vão para onde?
+
+Sem conta, para lugar nenhum: o arquivo é lido no seu próprio navegador e fica lá. Se você criar uma conta, ele é guardado nela para você abrir em outro aparelho.
+
+## Por baixo do capô
+
+HTML, CSS e JavaScript puros, sem framework. Um servidor pequeno em Node cuida do login, o Postgres guarda os dados e tudo fica hospedado na [Upbase](https://upbase.dev).
+
+Se quiser rodar aí ou entender os arquivos, está tudo em [docs/desenvolvimento.md](docs/desenvolvimento.md).
+
+## Créditos
+
+As informações dos eventos vêm do [Serebii](https://www.serebii.net/events/), os dados de shiny foram conferidos com o [PKHeX](https://github.com/kwsch/PKHeX) e as imagens são da [PokéAPI](https://pokeapi.co).
+
+Faltou algum evento ou achou algo errado? Tem um botão de sugestão no rodapé do site.
+
+---
+
+<sub>Projeto de fã, sem ligação com a Nintendo, a Game Freak ou a The Pokémon Company. Os prints usam saves e dados de exemplo.</sub>
