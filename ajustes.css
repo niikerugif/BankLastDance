@@ -1,0 +1,145 @@
+/* ===== Ajustes de estilo (crítica de design) ===== */
+
+/* título curto no celular */
+header h1 .t-short{display:none}
+@media(max-width:700px){header h1 .t-long{display:none}header h1 .t-short{display:inline}}
+
+/* contraste: abas não selecionadas em branco no tema escuro */
+html[data-mode=dark] header .tabs a:not(.on){color:#fff}
+
+/* topo compacto fora do Início (layout Completo) */
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header{padding-top:14px!important;padding-bottom:10px!important}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .sub,
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .cd p{display:none}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header h1{font-size:clamp(20px,2.2vw,26px)!important;animation:none}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .ball{transform:scale(.75)}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .cd>div{padding:3px 8px!important;min-width:0}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .cd>div b{font-size:18px!important}
+html[data-tab]:not([data-tab=inicio]):not(.lay-side) .navrow{margin-top:10px}
+@media(max-width:700px){
+ html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .cd{display:none}
+ html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .hero{flex-wrap:nowrap}
+}
+
+/* abas: esmaece a borda quando ainda dá para rolar */
+.tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+
+/* eventos: destaque para o que ainda dá hoje */
+#main .card[data-s=ok]{border-left:5px solid var(--ok)}
+.alert{padding-top:10px;padding-bottom:10px}
+.mon .shyt{font-size:11px}
+
+/* filtros recolhidos no celular */
+.fbtn{display:none}
+@media(max-width:700px){
+ .fbtn{display:inline-flex;align-items:center;gap:6px;flex:none}
+ #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #bar>#q{order:-2;flex:1;min-width:0;margin:0}
+ #bar>.fbtn{order:-1}
+ .bar:not(.fopen) #bar>*:not(#q):not(.fbtn){display:none!important}
+ .fbtn b{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--acc);color:#fff;font-size:11px;text-align:center}
+ .fbtn b:empty{display:none}
+}
+
+/* ajuda recolhível */
+details.help{margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+details.help>summary{cursor:pointer;list-style:none;padding:9px 14px;font-weight:800;font-size:13.5px;color:var(--mute);display:flex;align-items:center;gap:8px}
+details.help>summary::-webkit-details-marker{display:none}
+details.help>summary::before{content:"i";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;font-style:italic}
+details.help>summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+details.help[open]>summary::after{transform:rotate(180deg)}
+details.help>p.note{margin:0;padding:0 14px 12px}
+
+/* jogos no celular: cards mais baixos e controles numa linha que rola */
+@media(max-width:700px){
+ .note{font-size:13.5px}
+ #tab-jogos .cover{height:112px}
+ #tab-jogos .game .chip{font-size:12px;padding:4px 9px}
+ #tab-jogos .game .gb{gap:8px}
+ #tab-jogos .tlabel{display:none}
+ #tab-jogos .platbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ #tab-jogos .platbar>*{flex:none}
+ #tab-jogos .dexbar{gap:6px}
+}
+
+/* Minhas Boxes vazia */
+.cb-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 20px;border:2px dashed var(--line);border-radius:18px;margin:10px 0}
+.cb-empty h3{margin:0;font-size:20px}
+.cb-empty p{margin:0;color:var(--mute);max-width:460px}
+.cb-empty div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cb-empty button{font:inherit;font-weight:800;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cb-empty button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* painel "O que falta" */
+.todo-panel{margin:22px 0 6px}
+.todo-panel h3{margin:0 0 4px;font-size:21px}
+.todo-panel>p{margin:0 0 12px;color:var(--mute)}
+.todo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.todo-item{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink)!important;text-decoration:none;cursor:pointer;transition:border-color .2s,transform .2s}
+.todo-item:hover{border-color:var(--acc);transform:translateY(-2px)}
+.todo-item b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;font-family:Fredoka,Nunito,system-ui,sans-serif}
+.todo-item span{font-weight:800}
+.todo-item small{color:var(--mute);font-size:12.5px}
+.todo-item i{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.todo-item i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--ok)}
+.todo-item.urgent{border-left:5px solid var(--acc)}
+.todo-item.done b{color:var(--ok)}
+@media(max-width:700px){
+ html[data-tab]:not([data-tab=inicio]):not(.lay-side) header h1{font-size:19px!important;white-space:nowrap}
+ html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .ttl{min-width:0}
+}
+@media(max-width:700px){
+ html:not(.lay-side) header .hero .ttl{flex:1;min-width:0}
+ html:not(.lay-side) header .hero .ttl>div{flex:1;min-width:0}
+ html:not(.lay-side) header h1{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:700px){html[data-tab]:not([data-tab=inicio]):not(.lay-side) header .hside{flex:none!important;width:auto!important;min-width:0!important}}
+
+/* ===== conta ===== */
+.accbtn{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.accbtn i{width:9px;height:9px;border-radius:50%;background:#4fe3a0}
+html.lay-side .accbtn{background:var(--card);color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.accbtn{padding:8px 11px}.accbtn span{display:none}}
+.acc{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:0 auto}
+.acc p{margin:0}
+.acc form{display:flex;flex-direction:column;gap:10px}
+.acc label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13.5px}
+.acc input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.acc button,.acc-ask button{font:inherit;font-weight:800;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.acc button.acc-pri,.acc-ask button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.acc button:disabled{opacity:.5}
+.acc-tabs{display:flex;gap:6px}
+.acc-tabs button{flex:1}
+.acc-tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc)}
+#acc-google{display:flex;justify-content:center}
+#acc-google:empty{display:none}
+.acc-msg{color:var(--no);font-weight:800;min-height:1.2em}
+.acc-ask{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.acc-ask>div{display:flex;flex-direction:column;gap:10px;max-width:420px;width:100%;max-height:100%;overflow:auto;padding:20px;border-radius:20px;background:var(--card);color:var(--ink)}
+.acc-ask h3,.acc-ask p{margin:0}
+.ini-step .ini-btn{border:0;cursor:pointer;font:inherit;font-weight:800;margin-top:6px}
+
+/* ===== pop-up de instalar ===== */
+#pwa-pop{position:fixed;z-index:80;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 18px 48px rgba(0,0,0,.35);animation:pwaup .45s cubic-bezier(.2,.7,.2,1) both;transition:opacity .3s,transform .3s}
+#pwa-pop.out{opacity:0;transform:translateY(16px)}
+@keyframes pwaup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.pwa-in{display:flex;gap:12px;align-items:flex-start}
+.pwa-in img{flex:none;border-radius:12px}
+.pwa-in b{font-size:16px}
+.pwa-in p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.pwa-b{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.pwa-b button{font:inherit;font-weight:800;font-size:14px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pwa-b button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(min-width:861px){#pwa-pop{left:auto;right:24px;bottom:24px;margin:0;width:360px}}
+@media(prefers-reduced-motion:reduce){#pwa-pop{animation:none}}
+/* com o botão de conta, o título do celular precisa de espaço à direita (pode usar duas linhas) */
+@media(max-width:700px){
+ html header:has(.accbtn) .hero .ttl{padding-right:164px!important}
+ header:has(.accbtn) .hdtools{gap:4px}
+ html:not(.lay-side) header:has(.accbtn) h1{white-space:normal;line-height:1.15!important;overflow:visible}
+}
+@media(max-width:700px){
+ html[data-tab]:not([data-tab=inicio]):not(.lay-side) header:has(.accbtn) h1{white-space:normal!important;font-size:15px!important;line-height:1.15!important;overflow:visible!important}
+}

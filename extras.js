@@ -144,7 +144,7 @@ async function multiSave(files){
   <ul class="ms-list">${rows.map((r,k)=>{const P=r.P;const has=r.g&&r.g!=='-'&&SAVES.META[r.g];
    const st=r.err?['bad','✕']:!r.g?['ask','?']:r.g==='-'?['off','–']:!r.sure?['ask','?']:['ok','✓'];
    const info=r.err?esc(r.err):P?`${esc(P.name||'?')} · ${P.play.h}h${String(P.play.m).padStart(2,'0')} · ${P.party.length} no time${r.how?` · <em>reconhecido ${r.how}</em>`:''}${P.warn?` · <em>${esc(P.warn)}</em>`:''}`:r.g&&r.g!=='-'?(SAVES.canRead(r.g)?'Não consegui ler esse save neste jogo: ele fica guardado como backup.':'Este jogo ainda não tem leitura: o save fica guardado como backup.'):r.g==='-'?'Não vai ser integrado.':'Não reconheci o jogo. Escolha na lista.';
-   return `<li class="ms-row ${st[0]}" style="animation-delay:${Math.min(k,10)*30}ms"><span class="ms-ic" aria-hidden="true">${st[1]}</span><div class="ms-tx"><b title="${esc(r.name)}">${esc(r.name)}</b><small>${r.from?`de ${esc(r.from)} · `:''}${info}</small>${r.dup?'<small class="ms-warn">Tem outro arquivo para este mesmo jogo: confira qual vale.</small>':''}${has&&!r.err&&!r.dup?'<small class="ms-warn">Vai trocar o save que já está guardado neste jogo.</small>':''}</div>${r.err?'':`<select data-ms="${k}" aria-label="Jogo do arquivo ${esc(r.name)}">${gameOpts(r.g,r.alts)}</select>`}</li>`}).join('')}</ul>
+   return `<li class="ms-row ${st[0]}" style="animation-delay:${Math.min(k,10)*30}ms"><span class="ms-ic" aria-hidden="true">${st[1]}</span><div class="ms-tx"><b title="${esc(r.name)}">${esc(r.name)}</b><small>${r.from?`de ${esc(r.from)} · `:''}${info}</small>${r.dup?'<small class="ms-warn">Tem outro arquivo para este mesmo jogo: confira qual vale.</small>':''}${has&&!r.err&&!r.dup?'<small class="ms-warn">Este jogo já tem save: se for do mesmo treinador, ele é atualizado; se não, entra como mais um save.</small>':''}</div>${r.err?'':`<select data-ms="${k}" aria-label="Jogo do arquivo ${esc(r.name)}">${gameOpts(r.g,r.alts)}</select>`}</li>`}).join('')}</ul>
   <label class="ms-more"><input type="file" multiple hidden data-ms-more>+ Adicionar mais arquivos</label>
   <div class="ms-foot"><span class="note">${n} de ${rows.length} ${rows.length===1?'pronto':'prontos'}</span><button type="button" class="ms-go" data-ms-go${n?'':' disabled'}>Integrar ${n} ${n===1?'save':'saves'}</button></div></div>`};
  draw();
@@ -153,7 +153,7 @@ async function multiSave(files){
    const seen2={};rows.forEach(x=>{x.dup=false;if(!x.g||x.g==='-'||x.err)return;if(seen2[x.g])x.dup=true;seen2[x.g]=1});draw();return}
   if(e.target.matches('[data-ms-more]')){const more=[...e.target.files];if(more.length)multiSave(more)}};
  mbody.onclick=async e=>{const go=e.target.closest('[data-ms-go]');if(!go)return;go.disabled=true;go.textContent='Integrando…';
-  const done=[];const used=new Set();for(const r of rows.slice().reverse()){if(!r.g||r.g==='-'||r.err||used.has(r.g))continue;used.add(r.g);try{await SAVES.put(r.g,r.file);done.unshift(r)}catch(x){r.err=x.message}}
+  const done=[];const used=new Set();for(const r of rows.slice().reverse()){if(!r.g||r.g==='-'||r.err||used.has(r.g))continue;used.add(r.g);try{await (SAVES.putSmart||SAVES.put)(r.g,r.file,r.P);done.unshift(r)}catch(x){r.err=x.message}}
   MS=null;renderGames();afterSaves(done)}}
 function afterSaves(done){
  const parsed=done.filter(r=>r.P&&!r.P.warn);
