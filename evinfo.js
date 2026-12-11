@@ -13,6 +13,7 @@ const SHINY={a:L('★ Sempre shiny','★ Always shiny'),n:L('Nunca shiny','Never
 const ABIL={'1':L('1ª habilidade','Ability 1'),'2':L('2ª habilidade','Ability 2'),H:L('Habilidade oculta','Hidden ability'),'12':L('1ª ou 2ª (sorteada)','Ability 1 or 2 (random)'),'12H':L('Qualquer uma (sorteada)','Any (random)')};
 const field=(label,value,free)=>`<div class="evc-f"><span>${label}</span><b class="${free?'free':''}">${value}</b></div>`;
 const val=(label,v,freeText)=>field(label,v?esc(String(v)):freeText,!v);
+const item=(label,v,freeText)=>field(label,v?(window.itemIcon?itemIcon(v):'')+esc(v):freeText,!v);
 const grid=(title,hint,values,empty)=>`<h4>${title} <small>${hint}</small></h4><div class="evc-st">${STATS.map((s,i)=>{const v=values[i];return `<div class="evc-f"><span>${s}</span><b class="${v==null?'free':v===31||v===252?'max':''}">${v==null?empty:v}</b></div>`}).join('')}</div>`;
 
 function sheet(v){
@@ -27,8 +28,8 @@ function sheet(v){
   ${val(L('Gênero','Gender'),v.gd==='M'?'♂':v.gd==='F'?'♀':'',random)}
   ${val(L('Natureza','Nature'),v.nat,randomF)}
   ${val(L('Habilidade','Ability'),ABIL[v.ab],randomF)}
-  ${val(L('Item','Held item'),v.item,L('Não vem com item','No item'))}
-  ${val('Poké Ball',v.ball,L('Sem bola específica','No specific ball'))}
+  ${item(L('Item','Held item'),v.item,L('Não vem com item','No item'))}
+  ${item('Poké Ball',v.ball,L('Sem bola específica','No specific ball'))}
   ${field('OT / ID',ots||L('O seu próprio nome','Your own name'),!ots)}
  </div>
  <h4>${L('Golpes','Moves')}</h4>

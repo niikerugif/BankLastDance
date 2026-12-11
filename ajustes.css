@@ -179,3 +179,13 @@ html[data-mode=dark] .mon .evi{border-color:#4a515b;background:var(--card)}
 .evc-f b.max{color:var(--ok);border-color:var(--ok)}
 .evc-line{margin:0}
 @media(max-width:560px){.evc-art{width:104px;height:104px}.evc-art img{width:92px;height:92px}.evc-grid{gap:6px}.evc-st{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ===== desenho dos itens e Pokébolas ===== */
+.itic{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;flex:none}
+.evc-f b .itic{margin:-5px 8px -5px -4px}
+.itwrap{position:relative;display:block}
+.itwrap>.itic{position:absolute;left:6px;top:50%;transform:translateY(-50%);pointer-events:none;display:none}
+.itwrap.has>.itic{display:block}
+.itwrap.has>input{padding-left:42px!important}
+.itwrap>input{width:100%;box-sizing:border-box}
+.svtags>span .itic{width:20px;height:20px;vertical-align:middle;margin:-4px 3px -2px -4px}
