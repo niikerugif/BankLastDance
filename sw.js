@@ -3,7 +3,7 @@
    - Arquivos com ?v=: guardados na primeira vez; mudou o número, baixa de novo.
    - Imagens dos Pokémon: guardadas conforme aparecem na tela. */
 const SHELL='shell-v1',IMG='img-v1',IMG_MAX=2000;
-const EXTRA=['manifest.webmanifest','pokemon-types.json','event-info.json?v=20261211','icons/icon-192.png','icons/icon-512.png',
+const EXTRA=['manifest.webmanifest','pokemon-types.json','event-info.json?v=20261211b','icons/icon-192.png','icons/icon-512.png',
  'guia/04-prints-jogos.png','guia/04-prints-jogos-escuro.png','guia/05-eventos.png','guia/05-eventos-escuro.png'];
 const OFFLINE_IMAGES=['ld-normal.json','ld-shiny.json','rq-extra-normal.json','rq-extra-shiny.json'];
 const HOSTS=['wsrv.nl','raw.githubusercontent.com','cdnjs.cloudflare.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
