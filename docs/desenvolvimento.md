@@ -21,6 +21,7 @@ Depois abra http://localhost:3000. Sem banco configurado, os dados vão para um 
 | `saves-hub.js`, `saves-multi.js`, `saves-hub.css` | gerenciador de saves e vários saves por jogo |
 | `painel.js`, `ajustes.css` | painel "O que falta", topo compacto, filtros e ajuda recolhíveis |
 | `nuvem.js` | login e sincronização |
+| `evinfo.js`, `event-info.json` | botão de informações dos eventos (bola, item, nível e golpes) |
 | `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/` | instalar como app, uso sem internet e prévia do link |
 | `i18n.js` | tradução para inglês |
 | `ld-*.json`, `rq-extra-*.json` | imagens de reserva dos Pokémon |

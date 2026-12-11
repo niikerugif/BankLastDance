@@ -143,3 +143,14 @@ html.lay-side .accbtn{background:var(--card);color:var(--ink);border-color:var(-
 @media(max-width:700px){
  html[data-tab]:not([data-tab=inicio]):not(.lay-side) header:has(.accbtn) h1{white-space:normal!important;font-size:15px!important;line-height:1.15!important;overflow:visible!important}
 }
+
+/* ===== "i" dos Pokémon de evento ===== */
+.mon .evi{position:absolute;top:30px;right:0;width:22px;height:22px;display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:italic 800 13px/1 Georgia,serif;cursor:pointer;z-index:1}
+.mon .evi:hover,.mon .evi:focus-visible{background:var(--acc);border-color:var(--acc);color:#fff}
+.evi-box{display:flex;flex-direction:column;gap:10px}
+.evi-note{margin:0}
+.evi-v{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.evi-v h4{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.evi-v dl{grid-template-columns:90px 1fr;font-size:14px}
+.evi-mv{display:flex;flex-wrap:wrap;gap:5px}
+.evi-mv span{padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:13px}
